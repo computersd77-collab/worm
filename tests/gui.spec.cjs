@@ -1,0 +1,50 @@
+const {test,expect}=require('@playwright/test');
+const {BALANCE}=require('../simulation.cjs');
+
+test('reference menus use local data, sortable leaders, persistent settings and no share controls',async({page,request})=>{
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/');await expect(page.locator('#play')).toBeEnabled();
+  expect((await (await request.get('/api/state')).json()).arenaRadius).toBe(BALANCE.radius);
+  await page.locator('#nickname').fill('Local profile');
+  await page.screenshot({path:'test-results/reference-main-menu.png'});
+  await page.locator('#open-profile').click();
+  await expect(page.locator('#profile-panel')).toBeVisible();
+  await expect(page.locator('#profile-panel h2')).toHaveText('Local profile');
+  await expect(page.locator('#profile-stats')).toContainText('Games Played:0');
+  await page.screenshot({path:'test-results/reference-profile.png'});
+  await page.getByRole('tab',{name:'Leaders',exact:true}).click();
+  await expect(page.locator('#leader-rows')).toContainText('Local profile');
+  expect(await page.locator('#leader-rows tr').count()).toBeGreaterThan(1);
+  await page.locator('[data-sort="highScore"]').click();
+  await expect(page.locator('[data-sort="highScore"]')).toHaveAttribute('aria-pressed','true');
+  await expect.poll(()=>page.locator('#leader-rows tr').first().locator('td').nth(3).innerText()).not.toBe('0');
+  await page.screenshot({path:'test-results/reference-leaders.png'});
+  await page.getByRole('tab',{name:'Settings',exact:true}).click();
+  await expect(page.locator('#settings-panel')).toContainText('wormate.io web client © 2016');
+  await page.screenshot({path:'test-results/reference-settings.png'});
+  await page.locator('.local-settings summary').click();await page.locator('#quality').check();
+  await page.keyboard.press('Escape');await expect(page.locator('#account-panel')).toBeHidden();
+  await page.reload();await expect(page.locator('#play')).toBeEnabled();
+  await page.locator('#settings').click();await expect(page.locator('#quality')).toBeChecked();
+  await page.setViewportSize({width:390,height:844});
+  const box=await page.locator('#account-panel').boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(390);
+  await page.keyboard.press('Escape');
+  await page.screenshot({path:'test-results/reference-mobile-menu.png'});
+  expect(errors).toEqual([]);
+});
+
+test('death card shows actual weight and place, saves profile and continues cleanly',async({page})=>{
+  await page.goto('http://127.0.0.1:3104');await expect(page.locator('#play')).toBeEnabled();
+  await page.locator('#nickname').fill('Profile tester');await page.locator('#play').click();
+  await expect(page.locator('#result')).toBeVisible({timeout:10000});
+  await expect(page.locator('#result')).toContainText('Congratulations!');
+  await expect(page.locator('#final-place')).toHaveText('1st');
+  await expect(page.locator('#result')).not.toContainText('Share');
+  await page.screenshot({path:'test-results/reference-death.png'});
+  await page.locator('#again').click();await page.locator('#open-profile').click();
+  await expect(page.locator('#profile-stats')).toContainText('Games Played:1');
+  await expect(page.locator('#profile-stats')).not.toContainText('Best Survival Time:0 min 0 sec');
+  await page.reload();await expect(page.locator('#play')).toBeEnabled();await page.locator('#open-profile').click();
+  await expect(page.locator('#profile-stats')).toContainText('Games Played:1');
+});

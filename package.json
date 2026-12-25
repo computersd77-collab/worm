@@ -1,0 +1,25 @@
+{
+  "name": "wormate-io-2017",
+  "version": "1.0.0",
+  "description": "Local restoration of the archived 2017 Wormate.io client",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs",
+    "restore": "node tools/restore-assets.cjs",
+    "test": "node --test tests/local-access.test.cjs tests/admin-access.test.cjs tests/skin-catalog.test.cjs tests/archive-physics.test.cjs tests/progression.test.cjs tests/bots.test.cjs tests/bot-names.test.cjs tests/food-lifecycle.test.cjs tests/bot-score-worker.test.cjs tests/simulation.test.cjs tests/geometry.test.cjs tests/admin.test.cjs tests/death-food.test.cjs tests/border.test.cjs tests/movement.test.cjs tests/minimap.test.cjs tests/performance.test.cjs tests/renderer-visibility.test.cjs tests/renderer-angles.test.cjs tests/renderer-spline.test.cjs tests/population.test.cjs tests/performance-300.test.cjs tests/mature-performance.test.cjs tests/prediction.test.cjs && playwright test",
+    "benchmark:300": "node tools/benchmark-300.cjs after-final",
+    "benchmark:browser:300": "node tools/benchmark-browser-300.cjs",
+    "names:export": "node tools/export-bot-names.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "prettier": "^3.9.10"
+  },
+  "private": true
+}

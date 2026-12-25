@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wormate.io · Local 2017</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/menu.css">
+  <link rel="stylesheet" href="/local.css">
+  <script defer src="/tail-growth.js"></script>
+  <script defer src="/skin-catalog.js"></script>
+  <script defer src="/flag-skins.js"></script>
+  <script defer src="/original-game.js"></script>
+  <script defer src="/local.js"></script>
+  <script defer src="/admin.js"></script>
+  <script defer src="/progression.js"></script>
+  <script defer src="/gui.js"></script>
+</head>
+<body>
+  <canvas id="background"></canvas><canvas id="game"></canvas>
+
+  <main id="menu">
+    <img class="logo" src="/images/linelogo-xmas.png" alt="Wormate.io">
+    <div class="columns">
+      <section class="play-panel">
+        <button class="profile" id="open-profile" aria-label="Open profile"><img src="/images/guest-avatar.png" alt=""><div><span data-profile="name">Guest</span><div class="wallet"><span class="coin">☺</span> <span data-profile="coins">0</span></div><div class="progress"><i></i><span data-profile="xp">0 / 100</span></div></div><span class="level" data-profile="level">1</span></button>
+        <div class="skin"><button id="previous" aria-label="Previous skin">❮</button><canvas id="preview"></canvas><button id="next" aria-label="Next skin">❯</button></div>
+        <form id="play-form"><input id="nickname" placeholder="Your nickname" aria-label="Your nickname" maxlength="32" autocomplete="off"><button id="play" disabled>Loading…</button></form>
+        <div class="options"><button id="leaders">Leaders</button><button id="settings">Settings</button></div>
+        <p class="hint">– Catch up candies, cookies and cakes! –</p>
+        <div class="stores"><img src="/images/store-badge-apple.svg" alt="Download on the App Store"><img src="/images/store-badge-google.svg" alt="Get it on Google Play"></div>
+        <p id="status" role="status">Restoring the original game…</p>
+      </section>
+      <section class="about"><h1>Wormate.io Adventures Non-Stop</h1><p>Wormate.io is a smash-hit online game with dynamic storyline and amusing graphics. The game is free to play, start growing your pets today – cute colorful worms. Aiming to become a real anaconda, the little worm never sits on one place – he’s ready to have a bite, though he is in danger of becoming a dinner for more luckier fellow.</p></section>
+    </div>
+  </main>
+  <section id="account-panel" role="dialog" aria-label="Player menu" hidden>
+    <nav class="account-tabs" aria-label="Player menu tabs"><button id="account-close" aria-label="Close player menu">⊗</button><button data-tab="profile" role="tab">Profile</button><button data-tab="leaders" role="tab">Leaders</button><button data-tab="settings" role="tab">Settings</button></nav>
+    <div id="profile-panel" class="account-content" role="tabpanel">
+      <div class="profile-large"><img src="/images/guest-avatar.png" alt="Profile avatar"><div><h2 data-profile="name">Guest</h2><div class="wallet"><span class="coin">☺</span> <span data-profile="coins">0</span></div><div class="progress"><i></i><span data-profile="xp">0 / 100</span></div></div><span class="level" data-profile="level">1</span></div>
+      <dl id="profile-stats"></dl><p class="local-profile-note">Local profile · saved in this browser</p>
+    </div>
+    <div id="leaders-panel" class="account-content" role="tabpanel" hidden><div class="leader-sorts"><button data-sort="level" aria-pressed="true">Level</button><button data-sort="highScore" aria-pressed="false">High Score</button><button data-sort="kills" aria-pressed="false">Headshots / Kills</button></div><div class="leader-scroll"><table><thead><tr><th>Place</th><th>Name</th><th>Level</th><th>High Score</th><th>Headshots / Kills</th></tr></thead><tbody id="leader-rows"></tbody></table></div><p class="local-profile-note" id="leaders-status">Local arena leaders</p></div>
+    <div id="settings-panel" class="account-content" role="tabpanel" hidden><h2>wormate.io web client © 2016</h2><button id="logout">Logout</button><details class="local-settings"><summary>Local game settings</summary><label><input type="checkbox" id="quality"> Reduce visual effects</label><p>Move the mouse to steer. Hold the mouse, Space or Shift to accelerate.</p><p>F2 opens the admin panel. Growth bottles stack to ×100.</p></details></div>
+  </section>
+  <section id="result" role="dialog" aria-label="Game results" hidden><h2>Congratulations!</h2><div class="result-content"><p>Your final worm’s weight was</p><strong id="score">0</strong><div id="final-place">1st</div><p>Place in the leader board!</p><button id="again">Continue</button></div></section>
+  <dialog id="admin-login" aria-labelledby="admin-login-title"><form id="admin-login-form"><h2 id="admin-login-title">Admin sign in</h2><label>Private admin key<input id="admin-key" type="password" autocomplete="current-password" required></label><p id="admin-login-message" role="status"></p><div class="admin-row"><button id="admin-sign-in" type="submit">Sign in</button><button id="admin-login-cancel" type="button">Cancel</button></div></form></dialog>
+  <aside id="admin-panel" role="dialog" aria-label="Admin panel" hidden>
+    <header><div><small>GAME ADMIN</small><h2>Admin panel</h2></div><button id="admin-close" aria-label="Close admin panel">×</button></header>
+    <p id="admin-message" role="status">Join a game to use these controls.</p>
+    <fieldset id="admin-controls" disabled>
+      <legend class="sr-only">Player controls</legend>
+      <label class="admin-toggle"><input id="admin-god" type="checkbox"> Invincibility</label>
+      <label class="admin-toggle"><input id="admin-infinite-boost" type="checkbox"> Infinite boost · no mass cost</label>
+      <section><h3>Size &amp; score</h3><div class="admin-row"><input id="admin-score" type="number" min="13" value="10000" aria-label="Desired score"><button id="admin-set-score">Set score</button></div><div class="admin-row"><button data-add-score="1000">+1,000</button><button data-add-score="10000">+10,000</button><button data-add-score="100000">+100,000</button></div></section>
+      <section><h3>Power-ups</h3><select id="admin-power" aria-label="Power-up"><option value="all">All powers (×100 growth)</option><option value="0">Speed</option><option value="1">Agility</option><option value="2">Magnet</option><option value="3">×2 growth</option><option value="4">×5 growth</option><option value="5">×10 growth</option><option value="6">Zoom</option></select><div class="admin-row"><label>Seconds <input id="admin-duration" type="number" value="60" min="1" aria-label="Power-up duration"></label><button id="admin-give-power">Give</button><button id="admin-clear-power">Clear</button></div><p id="admin-effects">No active powers</p></section>
+      <section><h3>Teleport</h3><div class="admin-row"><label>X <input id="admin-x" type="number" value="0" step="1" aria-label="Teleport X"></label><label>Y <input id="admin-y" type="number" value="0" step="1" aria-label="Teleport Y"></label><button id="admin-teleport">Go</button></div><button id="admin-center">Return to center</button></section>
+      <details class="admin-section"><summary>Arena &amp; practice</summary><label class="admin-toggle"><input id="admin-freeze-bots" type="checkbox"> Freeze bots</label><div class="admin-row"><label>Bots <input id="admin-bot-count" type="number" min="1" step="1" value="5" aria-label="Bots to spawn"></label><button id="admin-add-bots">Add bots</button><button id="admin-clear-bots">Clear bots</button></div><div class="admin-row"><label>Sweets <input id="admin-food-count" type="number" min="1" step="1" value="60" aria-label="Sweets to spawn"></label><button id="admin-spawn-food">Spawn sweets</button></div><div class="admin-row"><label>Bottles <input id="admin-bottle-count" type="number" min="1" step="1" value="8" aria-label="Bottles to spawn"></label><button id="admin-spawn-bottles">Spawn bottles</button></div><button id="admin-clear-food">Clear nearby food</button><p id="admin-arena-state"></p></details>
+      <details class="admin-section"><summary>View &amp; reset</summary><label class="admin-toggle"><input id="admin-hitboxes" type="checkbox"> Show hitboxes</label><label>Camera zoom <output id="admin-zoom-value">100%</output><input id="admin-zoom" type="range" min="50" max="150" value="100" aria-label="Camera zoom"></label><div class="admin-row"><button id="admin-reset-view">Reset view</button><button id="admin-reset-player">Reset my worm</button></div></details>
+      <details class="admin-section"><summary>Profiles &amp; leaderboard</summary><p class="admin-note">Reset your leaderboard stats while keeping XP and coins, or use the broader resets below. Current runs stay out of reset records until the next spawn.</p><button id="admin-reset-my-leaders">Reset my leaderboard stats</button><div class="admin-row"><button id="admin-reset-leaders">Reset leaders scores</button><button id="admin-reset-profile">Reset my profile</button></div><button id="admin-reset-all-profiles">Reset all profiles</button></details>
+    </fieldset>
+    <p class="admin-note">The game keeps running and your worm keeps moving while this panel is open. F2 or Esc to close.</p>
+  </aside>
+  <footer><button id="language">Language ▴</button><span id="language-choice" hidden>English</span><button id="home">Home</button><button id="privacy">Privacy policy</button><span>Wormate.io team © 2016</span></footer><dialog id="privacy-dialog"><h2>Local restoration</h2><p>Your nickname, skin and profile statistics are saved only in this browser. Gameplay connects to the server on your computer. No account login or external tracking is used.</p><button id="privacy-close">Close</button></dialog>
+</body>
+</html>
