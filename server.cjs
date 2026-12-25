@@ -186,6 +186,22 @@ const types = {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://0.0.0.0");
   if (url.pathname === "/server") {
+  const proto =
+    (req.headers["x-forwarded-proto"] || "").split(",")[0] === "https"
+      ? "wss"
+      : "ws";
+
+  res.writeHead(200, {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Cache-Control": "no-store"
+  });
+
+  return res.end(JSON.stringify({
+    wormy: `${proto}://${req.headers.host}/game`
+  }));
+  }
+  if (url.pathname === "/server") {
   res.writeHead(200, {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
