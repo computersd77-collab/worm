@@ -32,14 +32,14 @@ function pathNearBox(a,b,box,reach){
 const BALANCE = Object.freeze({
   // The recovered January client initializes its arena radius (yt) to 500.
   radius: 500,
-  step: 0.0333333333,
+  step: 0.025,
   foodCount: 13889,
   foodBorderMargin: 30,
   powerupCount: 360,
   localFoodTarget: 49,
   localPowerupTarget: 2,
   bots: 50,
-  startingMass: 1300000 / 50,
+  startingMass: 130 / 50,
   normalSpeed: 4,
   boostSpeed: 8,
   boostFloor: 0.25,
