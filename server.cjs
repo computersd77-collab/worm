@@ -19,7 +19,7 @@ const ROOT = path.join(__dirname, "public");
 const adminAccess=createAdminAccess(path.join(__dirname,'.data',`admin-key-${PORT}.txt`));
 const profileResets=createProfileResets(path.join(__dirname,'.data',`profile-resets-${PORT}.json`));
 const requestedBots=Number(process.env.BOTS??8);
-const world = createWorld({balance:{bots:Number.isSafeInteger(requestedBots)&&requestedBots>=0&&requestedBots<1?requestedBots:8},recordBots:false});
+const world = createWorld({balance:{bots:Number.isSafeInteger(requestedBots)&&requestedBots>=0&&requestedBots<30?requestedBots:8},recordBots:false});
 const { worms, food, spawn, kill } = world;
 const { radius: RADIUS, step: STEP } = world.balance;
 const clients = new Set();
@@ -185,6 +185,17 @@ const types = {
 };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://0.0.0.0");
+  if (url.pathname === "/server") {
+  res.writeHead(200, {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Cache-Control": "no-store"
+  });
+
+  return res.end(JSON.stringify({
+    wormy: `ws://${req.headers.host}/game`
+  }));
+}
   if(adminAccess.handle(req,res,url))return;
   if(url.pathname==='/api/profile-epochs'){
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
@@ -301,27 +312,55 @@ wss.on("connection", (ws, request) => {
       return;
     }
     if (!c.id) {
-      if (
-        data.length < 7 ||
-        data[0] !== 129 ||
-        data.readInt16BE(1) !== 2400 ||
-        data[3] !== 0
-      )
-        return ws.close(1002, "Expected 2017 guest handshake");
-      const length = data[6];
-      if (length > 32 || data.length !== 7 + length * 2)
-        return ws.close(1002, "Invalid nickname");
-      let name = "";
-      for (let i = 0; i < length; i++)
-        name += String.fromCharCode(data.readUInt16BE(7 + i * 2));
-      const skin = data.readUInt16BE(4);
-      const w = spawn(name, SKIN_IDS.includes(skin) ? skin : 0);
-      c.id = w.id;
-      new Packet(0).i16(w.id).f32(RADIUS).send(ws);
-      sendMinimap(ws);
-      sendWorld(c);
-      return;
+  if (data.length < 4 || data[0] !== 0x81)
+    return ws.close(1002, "Invalid handshake");
+
+  const version = data.readUInt16BE(1);
+  let name = "";
+  let skin = 0;
+
+  if (version === 2300) {
+    // Wormate Android 2.3.1
+    skin = data[3];
+
+    if ((data.length - 4) % 2 !== 0 || data.length > 68)
+      return ws.close(1002, "Invalid Android nickname");
+
+    for (let i = 4; i < data.length; i += 2) {
+      name += String.fromCharCode(data.readUInt16BE(i));
     }
+
+  } else if (version === 2400) {
+    // Existing Wormate 2017 browser client
+    if (data.length < 7 || data[3] !== 0)
+      return ws.close(1002, "Invalid 2017 guest handshake");
+
+    const length = data[6];
+
+    if (length > 32 || data.length !== 7 + length * 2)
+      return ws.close(1002, "Invalid nickname");
+
+    skin = data.readUInt16BE(4);
+
+    for (let i = 0; i < length; i++) {
+      name += String.fromCharCode(data.readUInt16BE(7 + i * 2));
+    }
+
+  } else {
+    return ws.close(1002, "Unsupported protocol version");
+  }
+
+  if (!name.trim()) name = "Wormy";
+
+  const w = spawn(name.slice(0, 32), SKIN_IDS.includes(skin) ? skin : 0);
+
+  c.id = w.id;
+
+  new Packet(0).i16(w.id).f32(RADIUS).send(ws);
+  sendMinimap(ws);
+  sendWorld(c);
+  return;
+}
     const w = worms.get(c.id);
     if (w && data.length === 6 && data[0] === 130) {
       const angle = data.readFloatBE(1);
