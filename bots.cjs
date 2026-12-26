@@ -1,15 +1,7 @@
 const {BASE_HANDLES:NAMES,botName}=require('./bot-names.cjs');
 
 function initialBotScore(random) {
-  const tier=random();
-  if(tier<.95) {
-    // Most startup worms are fresh or small, even in a 300-bot arena.
-    if(random()<.5)return 16;
-    return 16+Math.floor(Math.pow(random(),3)*985);
-  }
-  if(tier<.99)return 1001+Math.floor(random()*9000);
-  if(tier<.999)return 10001+Math.floor(random()*40000);
-  return 50001+Math.floor(random()*200000);
+  return 500 + Math.floor(random() * 501);
 }
 
 // Learn gradually between 500 and 50,000 score, without changing movement limits.
