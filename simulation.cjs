@@ -69,7 +69,7 @@ const ABILITIES = Object.freeze([
   { id: 3, kind: 84, name: "×2 food", duration: 60, multiplier: 2 },
   { id: 4, kind: 85, name: "×5 food", duration: 30, multiplier: 5 },
   { id: 5, kind: 86, name: "×10 food", duration: 20, multiplier: 10 },
-  { id: 6, kind: 88, name: "Zoom", duration: 40 },
+  { id: 6, kind: 80, name: "Zoom", duration: 0 },  // didn't exist in 2016 wormate
 ]);
 const PICKUPS = Object.freeze([...ABILITIES, { kind: 87, name: "Mass" }]);
 // Relative natural spawn rates; admin grants still choose the requested type.
