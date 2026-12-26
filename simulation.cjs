@@ -73,7 +73,7 @@ const ABILITIES = Object.freeze([
 ]);
 const PICKUPS = Object.freeze([...ABILITIES, { kind: 87, name: "Mass" }]);
 // Relative natural spawn rates; admin grants still choose the requested type.
-const BOTTLE_WEIGHTS = Object.freeze([1, 1, 1, 1, 0.35, 0.15, 0.8, 0.8]);
+const BOTTLE_WEIGHTS = Object.freeze([1, 1, 1, 1, 0.35, 0.15, 0.2, 0.8]);
 function shape(mass) {
   const n = Math.sqrt(4 * Math.pow(5 * mass, Math.SQRT1_2) + 25),
     length = Math.min(200, Math.max(3, 5 * (n - 5) + 1));
@@ -710,13 +710,13 @@ if (
       const radius = wormShape(w).radius;
       // Ordinary pickups stay local. Resolve contested remains after all
       // movement so player order cannot decide who gets the whole trail.
-      const initialReach=radius+.3+(has(w,2)?balance.magnetRange:0)+w.speed*balance.step;
+      const initialReach=radius+.6+(has(w,2)?balance.magnetRange:0)+w.speed*balance.step;
       const gx0=Math.floor((w.x-initialReach)/16),gx1=Math.floor((w.x+initialReach)/16),gy0=Math.floor((w.y-initialReach)/16),gy1=Math.floor((w.y+initialReach)/16);
       let nearby=(gx1-gx0+1)*(gy1-gy0+1)>foodGrid.size
         ?nearbyFood(w.x,w.y,initialReach)
         :food.queryPickups(w.x,w.y,initialReach,initialReach+1e-8);
       const oldHead=previous.get(w.id),minPickupX=Math.min(oldHead.x,w.x),maxPickupX=Math.max(oldHead.x,w.x),minPickupY=Math.min(oldHead.y,w.y),maxPickupY=Math.max(oldHead.y,w.y);
-      let pickupReach=radius+.3+(has(w,2)?balance.magnetRange:0);
+      let pickupReach=radius+.6+(has(w,2)?balance.magnetRange:0);
       // Only expand an unboosted query if this head can actually pick up a
       // magnet now. Most worms need a much smaller local search rectangle.
       if(!has(w,2)&&(gx1-gx0+1)*(gy1-gy0+1)<=foodGrid.size&&nearby.some(f=>f.kind===83&&f.source!=='death'&&distanceToSegment(f,oldHead,w)<pickupReach))
