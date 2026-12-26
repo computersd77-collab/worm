@@ -4,9 +4,12 @@ const crypto=require('node:crypto');
 const {isLocalAdmin}=require('./local-access.cjs');
 const COOKIE='wormate_admin';
 function createAdminAccess(file,{now=Date.now}={}){
-  fs.mkdirSync(path.dirname(file),{recursive:true});
-  if(!fs.existsSync(file))fs.writeFileSync(file,crypto.randomBytes(32).toString('base64url')+'\n',{flag:'wx',mode:0o600});
-  const key=fs.readFileSync(file,'utf8').trim();
+  let key=(process.env.ADMIN_KEY||'').trim();
+  if(!key){
+    fs.mkdirSync(path.dirname(file),{recursive:true});
+    if(!fs.existsSync(file))fs.writeFileSync(file,crypto.randomBytes(32).toString('base64url')+'\n',{flag:'wx',mode:0o600});
+    key=fs.readFileSync(file,'utf8').trim();
+  }
   if(key.length<32)throw new Error('Admin key must contain at least 32 characters.');
   const digest=value=>crypto.createHash('sha256').update(value).digest();
   const sign=value=>crypto.createHmac('sha256',key).update(value).digest('base64url');
