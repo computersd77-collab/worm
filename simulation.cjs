@@ -33,10 +33,10 @@ const BALANCE = Object.freeze({
   // The recovered January client initializes its arena radius (yt) to 500.
   radius: 500,
   step: 0.03125,
-  foodCount: 13889,
+  foodCount: 15333,
   foodBorderMargin: 30,
   powerupCount: 360,
-  localFoodTarget: 56,
+  localFoodTarget: 67,
   localPowerupTarget: 2,
   bots: 50,
   startingMass: 16 / 50,
