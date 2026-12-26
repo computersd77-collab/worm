@@ -716,7 +716,7 @@ if (
         ?nearbyFood(w.x,w.y,initialReach)
         :food.queryPickups(w.x,w.y,initialReach,initialReach+1e-8);
       const oldHead=previous.get(w.id),minPickupX=Math.min(oldHead.x,w.x),maxPickupX=Math.max(oldHead.x,w.x),minPickupY=Math.min(oldHead.y,w.y),maxPickupY=Math.max(oldHead.y,w.y);
-      let pickupReach=radius+.4+(has(w,2)?balance.magnetRange:0);
+      let pickupReach=radius+.3+(has(w,2)?balance.magnetRange:0);
       // Only expand an unboosted query if this head can actually pick up a
       // magnet now. Most worms need a much smaller local search rectangle.
       if(!has(w,2)&&(gx1-gx0+1)*(gy1-gy0+1)<=foodGrid.size&&nearby.some(f=>f.kind===83&&f.source!=='death'&&distanceToSegment(f,oldHead,w)<pickupReach))
