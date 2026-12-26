@@ -18,7 +18,7 @@ const PORT = Number(process.env.PORT || 3000);
 const ROOT = path.join(__dirname, "public");
 const adminAccess=createAdminAccess(path.join(__dirname,'.data',`admin-key-${PORT}.txt`));
 const profileResets=createProfileResets(path.join(__dirname,'.data',`profile-resets-${PORT}.json`));
-const requestedBots=Number(process.env.BOTS??50);
+const requestedBots=Number(process.env.BOTS??30);
 const world = createWorld({balance:{bots:Number.isSafeInteger(requestedBots)&&requestedBots>=0&&requestedBots<67?requestedBots:55},recordBots:false});
 const { worms, food, spawn, kill } = world;
 const { radius: RADIUS, step: STEP } = world.balance;
