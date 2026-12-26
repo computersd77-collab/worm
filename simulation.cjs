@@ -44,6 +44,7 @@ const BALANCE = Object.freeze({
   boostSpeed: 8,
   boostFloor: 0.25,
   boostLossPerSecond: 0.12,
+  boostDropInterval: 0.25,
   growthPerFood: 0.15,
   dropFraction: 0.55,
   dropFractionMax: 0.70,
@@ -627,14 +628,84 @@ function createWorld(options = {}) {
       w.speed =
         (w.accelerating ? balance.boostSpeed : balance.normalSpeed) *
         (w.accelerating && has(w, 0) ? 1.25 : 1);
-      if (w.accelerating && !w.infiniteBoost)
-        w.mass = Math.max(
-          balance.boostFloor,
-          w.mass - balance.boostLossPerSecond * balance.step,
-        );
+      if (w.accelerating && !w.infiniteBoost) {
+  const oldMass = w.mass;
+
+  w.mass = Math.max(
+    balance.boostFloor,
+    w.mass - balance.boostLossPerSecond * balance.step,
+  );
+
+  const lostMass = oldMass - w.mass;
+
+  if (lostMass > 0) {
+    w.boostDropMass = (w.boostDropMass || 0) + lostMass;
+    w.boostDropTimer = (w.boostDropTimer || 0) + balance.step;
+  }
+      }
       const turn = turnRate(wormShape(w).radius, w.speed, balance, has(w, 1), w.mass);
       moveWorm(w, w.speed, turn, balance.step);
       controlBounds.set(w.id,moveBody(w, w.x, w.y));
+      // Drop boost candies behind the tail.
+if (
+  (w.boostDropMass || 0) > 0 &&
+  (
+    (w.boostDropTimer || 0) >= balance.boostDropInterval ||
+    !w.accelerating
+  )
+) {
+  const tail = w.body[w.body.length - 1];
+  const previousTail = w.body[Math.max(0, w.body.length - 2)];
+
+  let dx = tail.x - previousTail.x;
+  let dy = tail.y - previousTail.y;
+
+  const length = Math.hypot(dx, dy);
+
+  if (length > 0.000001) {
+    dx /= length;
+    dy /= length;
+  } else {
+    dx = -Math.cos(w.angle);
+    dy = -Math.sin(w.angle);
+  }
+
+  let dropped = false;
+
+  for (let attempt = 0; attempt < 8 && !dropped; attempt++) {
+    const behind = 0.25 + random() * 0.2;
+    const sideways = (random() - 0.5) * 0.35;
+
+    let x = tail.x + dx * behind - dy * sideways;
+    let y = tail.y + dy * behind + dx * sideways;
+
+    const limit = Math.max(
+      0,
+      balance.radius - balance.foodBorderMargin - 0.05
+    );
+
+    const distance = Math.hypot(x, y);
+
+    if (distance > limit) {
+      x *= limit / distance;
+      y *= limit / distance;
+    }
+
+    const sweet = addFood(
+      { x, y },
+      0.2,
+      Math.floor(random() * 28),
+      w.boostDropMass
+    );
+
+    if (sweet) {
+      sweet.source = "boost";
+      w.boostDropMass = 0;
+      w.boostDropTimer = 0;
+      dropped = true;
+    }
+  }
+}
       controlGrid.insert(controlIndices.get(w.id),controlBounds.get(w.id),wormShape(w).radius);
       const radius = wormShape(w).radius;
       // Ordinary pickups stay local. Resolve contested remains after all
